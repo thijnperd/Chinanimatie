@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Van Keizerrijk tot Wereldmacht — China 1842–2011</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink-950:#0c0e11;
+    --ink-900:#14181c;
+    --ink-800:#1b2126;
+    --ink-700:#262d34;
+    --ink-600:#333c44;
+    --paper:#eae2cd;
+    --paper-dim:#bdb298;
+    --brass:#c19a5b;
+    --brass-dim:#8a6f45;
+    --seal:#a6392c;
+    --jade:#5c8374;
+    --text-primary:#ede6d3;
+    --text-muted:#9a9284;
+    --map-stroke:#0a0c0e;
+    --transition-slow: 900ms;
+    --transition-fast: 420ms;
+  }
+  @media (prefers-reduced-motion: reduce){
+    :root{ --transition-slow: 1ms; --transition-fast: 1ms; }
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: radial-gradient(ellipse at 20% -10%, #1d232a 0%, var(--ink-900) 45%, var(--ink-950) 100%);
+    color:var(--text-primary);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .page{
+    max-width:1360px;
+    margin:0 auto;
+    padding:36px 28px 60px;
+  }
+
+  /* ---------- Header / cartouche ---------- */
+  header.cartouche{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:24px;
+    border-bottom:1px solid var(--ink-700);
+    padding-bottom:22px;
+    margin-bottom:8px;
+    flex-wrap:wrap;
+  }
+  .cartouche-title{max-width:720px;}
+  .cartouche-title .cn{
+    font-family:'Noto Serif SC',serif;
+    font-size:15px;
+    letter-spacing:.08em;
+    color:var(--brass);
+    margin:0 0 6px;
+  }
+  .cartouche-title h1{
+    font-family:'Noto Serif SC',serif;
+    font-weight:600;
+    font-size:clamp(28px,4vw,44px);
+    line-height:1.08;
+    margin:0 0 10px;
+    color:var(--paper);
+  }
+  .cartouche-title p{
+    font-size:14.5px;
+    line-height:1.55;
+    color:var(--text-muted);
+    margin:0;
+    max-width:60ch;
+  }
+  .cartouche-meta{
+    text-align:right;
+    font-size:12.5px;
+    color:var(--paper-dim);
+    line-height:1.6;
+    white-space:nowrap;
+  }
+  .cartouche-meta strong{color:var(--brass);font-weight:600;display:block;font-size:13px;}
+
+  /* ---------- Stage: map + panel ---------- */
+  .stage{
+    display:grid;
+    grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);
+    gap:22px;
+    margin-top:26px;
+    align-items:stretch;
+  }
+  @media (max-width:920px){
+    .stage{grid-template-columns:1fr;}
+  }
+
+  .map-frame{
+    position:relative;
+    background:linear-gradient(160deg,var(--ink-800),var(--ink-900) 60%);
+    border:1px solid var(--ink-700);
+    border-radius:6px;
+    padding:14px;
+    display:flex;
+    flex-direction:column;
+    min-height:520px;
+  }
+  .map-frame svg{width:100%;height:auto;flex:1;}
+
+  .map-region{
+    stroke:var(--map-stroke);
+    stroke-width:2.4;
+    stroke-linejoin:round;
+    transition: fill var(--transition-slow) ease;
+  }
+  .map-region.pattern-occupied{ transition: fill var(--transition-slow) ease; }
+  .region-hatch{ transition: opacity var(--transition-slow) ease; }
+  .taiwan-shape, .hk-dot{ stroke:var(--map-stroke); stroke-width:2; transition: fill var(--transition-slow) ease; }
+
+  .city-dot circle{ fill:var(--paper); opacity:.45; transition:opacity var(--transition-fast) ease, r var(--transition-fast) ease; }
+  .city-dot text{
+    fill:var(--paper-dim);
+    font-size:11px;
+    font-family:'Inter',sans-serif;
+    opacity:0;
+    transition:opacity var(--transition-fast) ease;
+  }
+  .city-dot.active circle{ fill:var(--seal); opacity:1; r:6.5; }
+  .city-dot.active circle.pulse{
+    animation: pulse 1.8s ease-out infinite;
+  }
+  .city-dot.active text{ opacity:1; fill:var(--paper); font-weight:600; }
+  @media (prefers-reduced-motion: reduce){ .city-dot.active circle.pulse{animation:none;} }
+  @keyframes pulse{
+    0%{ r:6.5; opacity:.9; }
+    70%{ r:16; opacity:0; }
+    100%{ r:16; opacity:0; }
+  }
+
+  .map-caption{
+    font-size:11px;
+    color:var(--paper-dim);
+    text-align:center;
+    margin-top:6px;
+    font-style:italic;
+  }
+
+  /* flag cluster overlay */
+  .flag-cluster{
+    position:absolute;
+    top:22px;
+    left:22px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    max-width:230px;
+  }
+  .flag-badge{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(12,14,17,.72);
+    border:1px solid var(--ink-600);
+    border-radius:4px;
+    padding:5px 9px 5px 5px;
+    opacity:0;
+    transform:translateX(-6px);
+    animation:flagIn var(--transition-fast) ease forwards;
+  }
+  @keyframes flagIn{ to{opacity:1; transform:translateX(0);} }
+  .flag-badge svg{width:34px;height:23px;border-radius:2px;border:1px solid rgba(0,0,0,.4);flex:none;}
+  .flag-badge span{font-size:11.5px;line-height:1.25;color:var(--paper);}
+
+  /* ---------- Info panel ---------- */
+  .info-panel{
+    background:linear-gradient(160deg,var(--ink-800),var(--ink-900) 70%);
+    border:1px solid var(--ink-700);
+    border-radius:6px;
+    padding:26px 24px;
+    display:flex;
+    flex-direction:column;
+  }
+  .info-year{
+    font-family:'Noto Serif SC',serif;
+    font-weight:700;
+    font-size:56px;
+    line-height:1;
+    color:var(--brass);
+    margin:0 0 2px;
+  }
+  .info-regime-cn{
+    font-family:'Noto Serif SC',serif;
+    font-size:14px;
+    color:var(--paper-dim);
+    margin:0 0 14px;
+    letter-spacing:.04em;
+  }
+  .info-block{
+    transition: opacity var(--transition-fast) ease;
+  }
+  .info-regime{
+    font-size:19px;
+    font-weight:600;
+    color:var(--paper);
+    margin:0 0 3px;
+  }
+  .info-ruler{
+    font-size:13px;
+    color:var(--jade);
+    margin:0 0 14px;
+    font-weight:500;
+  }
+  .info-summary{
+    font-size:14.5px;
+    line-height:1.62;
+    color:var(--text-primary);
+    margin:0 0 16px;
+  }
+  .info-events{
+    list-style:none;
+    margin:0;
+    padding:0;
+    border-top:1px solid var(--ink-700);
+    padding-top:14px;
+  }
+  .info-events li{
+    font-size:13px;
+    line-height:1.5;
+    color:var(--text-muted);
+    padding-left:14px;
+    position:relative;
+    margin-bottom:8px;
+  }
+  .info-events li::before{
+    content:"";
+    position:absolute;
+    left:0;
+    top:7px;
+    width:5px;height:5px;
+    background:var(--seal);
+    border-radius:50%;
+  }
+
+  /* ---------- Timeline ---------- */
+  .timeline-section{margin-top:22px;}
+  .timeline-controls{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .ctrl-btn{
+    background:var(--ink-800);
+    border:1px solid var(--ink-600);
+    color:var(--paper);
+    width:38px;height:38px;
+    border-radius:4px;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    transition:background .18s ease, border-color .18s ease;
+    flex:none;
+  }
+  .ctrl-btn:hover{background:var(--ink-700);border-color:var(--brass-dim);}
+  .ctrl-btn:focus-visible, input:focus-visible, button:focus-visible{
+    outline:2px solid var(--brass); outline-offset:2px;
+  }
+  #playBtn{width:auto;padding:0 16px;gap:8px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;}
+  .era-label-live{
+    font-size:13px;
+    color:var(--paper-dim);
+    margin-left:4px;
+  }
+  .era-label-live strong{color:var(--paper);}
+
+  .timeline-track-wrap{
+    position:relative;
+    padding:0 4px 30px;
+  }
+  .timeline-visual{
+    position:relative;
+    height:6px;
+    background:var(--ink-700);
+    border-radius:3px;
+    margin:20px 0 0;
+  }
+  .timeline-fill{
+    position:absolute;left:0;top:0;bottom:0;
+    background:linear-gradient(90deg,var(--brass-dim),var(--seal));
+    border-radius:3px;
+    transition:width var(--transition-slow) ease;
+  }
+  .timeline-thumb{
+    position:absolute;
+    top:50%;
+    width:16px;height:16px;
+    background:var(--paper);
+    border:3px solid var(--seal);
+    border-radius:50%;
+    transform:translate(-50%,-50%);
+    transition:left var(--transition-slow) ease;
+    box-shadow:0 0 0 4px rgba(0,0,0,.25);
+  }
+  .timeline-tick{
+    position:absolute;
+    top:14px;
+    width:2px;height:10px;
+    background:var(--ink-600);
+    transform:translateX(-1px);
+    cursor:pointer;
+  }
+  .timeline-tick.major{background:var(--brass-dim);height:14px;top:12px;}
+  .timeline-tick-label{
+    position:absolute;
+    top:30px;
+    font-size:10px;
+    color:var(--paper-dim);
+    transform:translateX(-50%);
+    white-space:nowrap;
+    cursor:pointer;
+    transition:color .15s ease;
+  }
+  .timeline-tick-label:hover{color:var(--brass);}
+  .timeline-tick-label.current{color:var(--brass);font-weight:700;}
+  #timelineRange{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:40px;
+    top:-14px;
+    opacity:0;
+    margin:0;
+    cursor:pointer;
+  }
+
+  /* ---------- Legend ---------- */
+  .legend-section{
+    margin-top:30px;
+    border-top:1px solid var(--ink-700);
+    padding-top:22px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:18px 26px;
+  }
+  .legend-title{
+    font-family:'Noto Serif SC',serif;
+    font-size:15px;
+    color:var(--brass);
+    margin:0 0 10px;
+    grid-column:1/-1;
+  }
+  .legend-item{display:flex;align-items:flex-start;gap:9px;}
+  .legend-swatch{width:14px;height:14px;border-radius:3px;flex:none;margin-top:2px;border:1px solid rgba(0,0,0,.35);}
+  .legend-item p{margin:0;font-size:12.5px;color:var(--text-muted);line-height:1.45;}
+  .legend-item p strong{color:var(--paper);display:block;font-size:13px;margin-bottom:1px;font-weight:600;}
+  .legend-note{
+    grid-column:1/-1;
+    font-size:11.5px;
+    color:var(--paper-dim);
+    font-style:italic;
+    border-top:1px solid var(--ink-700);
+    padding-top:14px;
+    margin-top:4px;
+    line-height:1.5;
+  }
+
+  footer{
+    margin-top:34px;
+    padding-top:18px;
+    border-top:1px solid var(--ink-700);
+    font-size:11.5px;
+    color:var(--paper-dim);
+    line-height:1.6;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="cartouche">
+    <div class="cartouche-title">
+      <p class="cn">大清 · 民国 · 中华人民共和国</p>
+      <h1>Van Keizerrijk tot Wereldmacht</h1>
+      <p>Een interactieve kaart van de Chinese politieke geschiedenis, 1842–2011: hoe de macht verschoof tussen keizerrijk, republiek, bezetter en partij — en wat dat betekende voor China's afhankelijkheid van de buitenwereld.</p>
+    </div>
+    <div class="cartouche-meta">
+      <strong>Gebaseerd op het verslag "Modern China"</strong>
+      Yannis Raijmakers &amp; Thijn Köhne<br>
+      SG Were Di — 12/01/2026
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="map-frame">
+      <div class="flag-cluster" id="flagCluster" aria-live="polite"></div>
+      <svg viewBox="0 0 1000 850" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kaart van China met kleurcodering per politieke periode">
+        <defs>
+          <pattern id="hatchOccupied" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(45)">
+            <rect width="8" height="8" fill="transparent"/>
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#1c1210" stroke-width="3"/>
+          </pattern>
+          <pattern id="hatchPuppet" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(-45)">
+            <rect width="10" height="10" fill="transparent"/>
+            <line x1="0" y1="0" x2="0" y2="10" stroke="#3a2a10" stroke-width="2"/>
+          </pattern>
+
+          <!-- Flags -->
+          <symbol id="flag-qing" viewBox="0 0 60 40"><rect width="60" height="40" fill="#c9a35e"/><path d="M10,29 C18,17 25,31 33,19 C39,11 46,21 53,13" stroke="#213257" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="15" cy="10" r="4.2" fill="#a6392c"/></symbol>
+          <symbol id="flag-five" viewBox="0 0 60 40"><rect y="0" width="60" height="8" fill="#c8332b"/><rect y="8" width="60" height="8" fill="#eec24b"/><rect y="16" width="60" height="8" fill="#2c4c86"/><rect y="24" width="60" height="8" fill="#eee5d2"/><rect y="32" width="60" height="8" fill="#181818"/></symbol>
+          <symbol id="flag-gmd" viewBox="0 0 60 40"><rect width="60" height="40" fill="#a6392c"/><rect width="27" height="22" fill="#1f3d78"/><circle cx="13.5" cy="11" r="6" fill="none" stroke="#eee5d2" stroke-width="2"/><circle cx="13.5" cy="11" r="2" fill="#eee5d2"/></symbol>
+          <symbol id="flag-japan" viewBox="0 0 60 40"><rect width="60" height="40" fill="#efe9da"/><circle cx="30" cy="20" r="10" fill="#b5342a"/></symbol>
+          <symbol id="flag-manchukuo" viewBox="0 0 60 40"><rect width="60" height="40" fill="#eec24b"/><rect width="22" height="18" fill="#c8332b"/><rect y="6" width="22" height="6" fill="#2c4c86"/><rect y="14" width="22" height="4" fill="#181818"/></symbol>
+          <symbol id="flag-prc" viewBox="0 0 60 40"><rect width="60" height="40" fill="#a6392c"/><polygon points="14,9 16,14.6 21.9,14.6 17.1,18 19,23.6 14,20.2 9,23.6 10.9,18 6.1,14.6 12,14.6" fill="#eec24b"/><circle cx="27" cy="8" r="1.6" fill="#eec24b"/><circle cx="31" cy="12" r="1.6" fill="#eec24b"/><circle cx="31" cy="18" r="1.6" fill="#eec24b"/><circle cx="27" cy="22" r="1.6" fill="#eec24b"/></symbol>
+          <symbol id="flag-ussr" viewBox="0 0 60 40"><rect width="60" height="40" fill="#a6392c"/><path d="M22,10 A8,8 0 1 0 22,26" stroke="#eec24b" stroke-width="2.2" fill="none"/><rect x="27" y="16.6" width="11" height="2.6" fill="#eec24b" transform="rotate(-24 32.5 17.9)"/><polygon points="18,15 19.1,18 22.3,18 19.7,19.9 20.7,22.8 18,21 15.3,22.8 16.3,19.9 13.7,18 16.9,18" fill="#eec24b"/></symbol>
+          <symbol id="flag-uk" viewBox="0 0 60 40"><rect width="60" height="40" fill="#1f3d78"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#eee5d2" stroke-width="4.4"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#a6392c" stroke-width="1.6"/><path d="M30,0 L30,40 M0,20 L60,20" stroke="#eee5d2" stroke-width="7"/><path d="M30,0 L30,40 M0,20 L60,20" stroke="#a6392c" stroke-width="2.6"/></symbol>
+
+          <clipPath id="coreClip"><path d="M 584.1,652.6 L 581.5,652.6 L 581.5,649.4 L 577.7,638.3 L 580.2,629.6 L 577.7,628.8 L 571.3,630.4 L 572.5,639.1 L 570.0,637.6 L 570.0,627.3 L 564.8,627.3 L 563.6,624.9 L 558.4,628.1 L 552.0,625.7 L 545.6,625.7 L 540.4,622.5 L 540.4,620.1 L 535.3,618.5 L 534.0,611.4 L 536.6,605.1 L 535.3,602.7 L 523.8,601.9 L 518.6,599.5 L 518.6,597.2 L 514.8,594.0 L 508.3,598.0 L 507.1,603.5 L 500.6,606.7 L 498.1,604.3 L 495.5,609.0 L 490.4,605.1 L 489.1,608.3 L 486.5,604.3 L 482.7,610.6 L 473.7,605.1 L 471.1,611.4 L 464.7,612.2 L 463.4,609.8 L 460.8,615.4 L 464.7,625.7 L 463.4,634.4 L 460.8,632.8 L 455.7,633.6 L 454.4,623.3 L 446.7,628.8 L 439.0,628.1 L 436.4,617.8 L 426.2,616.2 L 428.7,608.3 L 427.5,605.9 L 430.0,599.5 L 421.0,597.2 L 418.5,583.7 L 421.0,580.5 L 410.8,581.3 L 404.4,585.3 L 401.8,584.5 L 404.4,580.5 L 403.1,575.0 L 401.8,575.0 L 401.8,569.5 L 404.4,567.9 L 405.6,560.0 L 410.8,557.6 L 410.8,553.6 L 413.3,554.4 L 415.9,549.7 L 418.5,548.9 L 417.2,545.7 L 418.5,544.1 L 419.8,536.2 L 418.5,519.6 L 415.9,517.2 L 413.3,519.6 L 410.8,508.5 L 412.1,503.7 L 413.3,508.5 L 418.5,506.9 L 419.8,504.5 L 417.2,501.4 L 418.5,494.2 L 419.8,492.6 L 419.8,495.0 L 422.3,495.8 L 422.3,490.3 L 424.9,487.9 L 422.3,461.0 L 417.2,453.1 L 421.0,449.1 L 414.6,441.2 L 410.8,432.5 L 404.4,429.3 L 399.2,428.5 L 397.9,437.2 L 390.2,438.8 L 391.5,444.3 L 386.4,443.6 L 382.5,439.6 L 381.2,445.9 L 378.7,442.0 L 376.1,444.3 L 371.0,442.0 L 369.7,435.6 L 367.1,432.5 L 364.6,433.3 L 367.1,430.9 L 359.4,427.7 L 351.7,430.9 L 346.6,428.5 L 342.7,430.1 L 335.0,425.3 L 324.8,425.3 L 323.5,423.8 L 319.6,423.8 L 311.9,418.2 L 301.6,418.2 L 292.7,411.9 L 286.2,402.4 L 288.8,396.0 L 287.5,390.5 L 288.8,387.3 L 284.9,386.5 L 283.7,377.8 L 287.5,377.0 L 287.5,370.7 L 283.7,368.3 L 282.4,365.9 L 290.1,365.2 L 291.4,362.0 L 304.2,365.9 L 306.8,365.2 L 306.8,357.2 L 302.9,355.7 L 301.6,352.5 L 310.6,346.9 L 306.8,340.6 L 299.1,333.5 L 300.4,324.8 L 296.5,326.4 L 293.9,321.6 L 326.0,312.1 L 326.0,306.6 L 329.9,301.0 L 336.3,282.8 L 347.9,282.0 L 350.4,274.9 L 358.1,267.8 L 367.1,262.2 L 368.4,265.4 L 378.7,259.8 L 382.5,254.3 L 380.0,252.7 L 378.7,249.5 L 385.1,245.6 L 396.6,244.0 L 405.6,263.0 L 405.6,265.4 L 400.5,267.8 L 413.3,278.1 L 413.3,284.4 L 417.2,282.8 L 415.9,281.2 L 419.8,283.6 L 422.3,280.4 L 423.6,282.0 L 426.2,278.8 L 436.4,276.5 L 440.3,282.8 L 439.0,289.9 L 430.0,297.1 L 437.7,298.6 L 445.4,305.0 L 449.3,305.0 L 451.9,313.7 L 455.7,312.1 L 457.0,316.9 L 463.4,318.4 L 467.3,314.5 L 464.7,310.5 L 473.7,308.1 L 481.4,310.5 L 486.5,306.6 L 496.8,305.0 L 499.4,312.9 L 487.8,324.0 L 489.1,327.9 L 486.5,330.3 L 487.8,333.5 L 500.6,340.6 L 522.5,334.3 L 523.8,317.6 L 530.2,307.4 L 536.6,305.8 L 539.2,312.9 L 532.7,324.8 L 536.6,327.1 L 544.3,328.7 L 557.1,337.4 L 564.8,335.9 L 566.1,330.3 L 570.0,330.3 L 568.7,324.8 L 582.8,309.7 L 581.5,308.1 L 586.7,307.4 L 585.4,304.2 L 593.1,307.4 L 599.5,301.8 L 599.5,305.8 L 603.4,305.0 L 604.6,301.0 L 612.3,301.8 L 617.5,289.9 L 623.9,291.5 L 630.3,287.6 L 635.4,288.3 L 639.3,285.2 L 643.2,285.2 L 643.2,281.2 L 640.6,274.1 L 641.9,272.5 L 640.6,268.6 L 645.7,266.2 L 644.4,262.2 L 649.6,255.9 L 654.7,256.7 L 656.0,265.4 L 659.8,266.2 L 670.1,259.8 L 671.4,262.2 L 675.2,258.3 L 683.0,258.3 L 684.2,251.1 L 690.7,250.3 L 693.2,248.0 L 697.1,247.2 L 700.9,251.1 L 699.6,254.3 L 702.2,257.5 L 704.8,256.7 L 704.8,262.2 L 702.2,263.0 L 706.1,270.9 L 718.9,270.9 L 712.5,279.6 L 718.9,285.2 L 722.8,284.4 L 725.3,292.3 L 727.9,295.5 L 722.8,300.2 L 721.5,305.0 L 713.8,311.3 L 707.3,313.7 L 702.2,312.1 L 700.9,308.9 L 698.4,310.5 L 694.5,319.2 L 702.2,327.9 L 713.8,327.9 L 720.2,336.7 L 715.0,339.0 L 715.0,342.2 L 720.2,346.2 L 725.3,346.2 L 727.9,341.4 L 736.9,333.5 L 738.2,327.9 L 743.3,322.4 L 744.6,333.5 L 747.1,336.7 L 757.4,339.8 L 761.3,337.4 L 762.6,339.8 L 767.7,339.8 L 769.0,342.2 L 767.7,350.1 L 765.1,352.5 L 756.1,350.9 L 754.8,354.1 L 745.9,355.7 L 745.9,358.8 L 749.7,362.0 L 740.7,363.6 L 743.3,369.1 L 739.4,365.9 L 725.3,376.2 L 729.2,385.0 L 720.2,384.2 L 720.2,387.3 L 725.3,392.1 L 734.3,396.0 L 743.3,419.8 L 744.6,426.9 L 749.7,430.1 L 751.0,435.6 L 757.4,438.8 L 758.7,444.3 L 757.4,453.8 L 758.7,460.2 L 769.0,458.6 L 771.5,461.8 L 772.8,472.1 L 767.7,472.8 L 767.7,476.0 L 761.3,483.1 L 763.8,495.0 L 758.7,495.0 L 758.7,502.9 L 754.8,504.5 L 754.8,506.9 L 751.0,506.9 L 752.3,510.1 L 748.4,511.6 L 745.9,521.2 L 739.4,522.7 L 739.4,525.9 L 743.3,528.3 L 740.7,528.3 L 739.4,530.7 L 733.0,531.4 L 733.0,533.8 L 735.6,534.6 L 736.9,540.2 L 733.0,541.7 L 735.6,544.1 L 730.5,543.3 L 729.2,548.1 L 726.6,548.1 L 729.2,557.6 L 722.8,562.3 L 721.5,564.7 L 718.9,563.1 L 709.9,573.4 L 707.3,573.4 L 707.3,575.0 L 703.5,576.6 L 703.5,579.7 L 698.4,582.9 L 697.1,586.9 L 693.2,590.0 L 688.1,590.8 L 690.7,596.4 L 684.2,594.0 L 680.4,598.8 L 679.1,603.5 L 670.1,605.9 L 666.3,605.1 L 665.0,607.5 L 657.3,606.7 L 650.9,612.2 L 647.0,609.0 L 641.9,609.8 L 639.3,615.4 L 647.0,616.2 L 648.3,618.5 L 643.2,620.1 L 641.9,622.5 L 635.4,618.5 L 629.0,621.7 L 626.5,626.5 L 618.8,628.8 L 616.2,627.3 L 605.9,628.1 L 602.1,630.4 L 594.4,630.4 L 593.1,632.8 L 594.4,638.3 L 590.5,639.1 L 593.1,650.2 L 599.5,655.8 L 602.1,655.0 L 593.1,670.0 L 591.8,678.7 L 586.7,680.3 L 584.1,684.3 L 581.5,684.3 L 579.0,689.0 L 568.7,685.9 L 563.6,682.7 L 563.6,666.1 L 570.0,661.3 L 572.5,655.8 L 584.1,652.6 Z M 525.0,377.0 L 526.3,376.2 L 523.8,377.0 L 525.0,377.0 Z M 635.4,616.9 L 635.8,615.2 L 635.3,615.2 L 635.4,616.9 Z"/></clipPath>
+          <clipPath id="manchuriaClip"><path d="M 721.5,265.4 L 718.9,263.8 L 720.2,253.5 L 722.8,251.9 L 727.9,255.1 L 731.7,263.8 L 736.9,256.7 L 751.0,249.5 L 754.8,250.3 L 758.7,245.6 L 763.8,246.4 L 763.8,243.2 L 770.3,245.6 L 775.4,244.0 L 778.0,240.8 L 781.8,240.0 L 783.1,233.7 L 778.0,231.3 L 780.5,227.4 L 775.4,213.9 L 763.8,217.9 L 760.0,206.8 L 762.6,199.7 L 757.4,191.7 L 754.8,190.9 L 756.1,186.2 L 762.6,190.2 L 765.1,188.6 L 769.0,191.7 L 770.3,186.2 L 776.7,182.2 L 774.1,175.9 L 781.8,174.3 L 780.5,168.8 L 774.1,173.5 L 765.1,161.7 L 792.1,141.1 L 794.6,148.2 L 799.8,130.0 L 806.2,129.2 L 804.9,117.3 L 807.5,111.8 L 813.9,104.6 L 813.9,100.7 L 817.8,95.9 L 807.5,84.8 L 803.6,84.8 L 801.1,89.6 L 795.9,89.6 L 793.4,91.2 L 783.1,89.6 L 778.0,92.0 L 772.8,90.4 L 767.7,76.9 L 769.0,73.8 L 761.3,69.0 L 758.7,73.0 L 754.8,73.0 L 753.6,70.6 L 747.1,68.2 L 756.1,59.5 L 751.0,54.0 L 783.1,50.0 L 801.1,58.7 L 803.6,56.3 L 811.3,58.7 L 812.6,61.9 L 819.0,64.3 L 817.8,67.4 L 820.3,69.0 L 822.9,74.5 L 825.5,75.3 L 824.2,79.3 L 830.6,89.6 L 829.3,91.2 L 831.9,90.4 L 830.6,94.3 L 835.7,100.7 L 837.0,109.4 L 840.9,110.2 L 839.6,116.5 L 843.4,121.3 L 857.6,122.1 L 862.7,126.0 L 867.8,124.4 L 879.4,134.7 L 885.8,134.7 L 883.2,138.7 L 888.4,145.0 L 885.8,148.2 L 890.9,156.1 L 912.8,155.3 L 914.1,151.4 L 920.5,148.2 L 926.9,148.2 L 937.2,143.4 L 950.0,142.6 L 944.9,145.8 L 942.3,150.6 L 944.9,156.1 L 942.3,160.1 L 939.7,160.1 L 937.2,163.2 L 937.2,165.6 L 932.0,176.7 L 933.3,181.4 L 926.9,189.4 L 925.6,194.1 L 923.0,194.9 L 920.5,202.0 L 917.9,203.6 L 903.8,198.1 L 898.6,203.6 L 890.9,206.8 L 894.8,221.0 L 893.5,227.4 L 894.8,234.5 L 892.2,241.6 L 882.0,245.6 L 884.5,246.4 L 884.5,250.3 L 879.4,244.8 L 878.1,240.8 L 874.3,240.0 L 871.7,249.5 L 866.5,250.3 L 860.1,258.3 L 847.3,258.3 L 851.1,266.2 L 848.6,270.1 L 833.2,267.0 L 834.5,266.2 L 830.6,262.2 L 826.7,264.6 L 819.0,277.3 L 812.6,278.8 L 795.9,290.7 L 789.5,300.2 L 779.2,300.2 L 775.4,305.0 L 775.4,312.1 L 760.0,312.1 L 752.3,317.6 L 745.9,318.4 L 743.3,312.9 L 749.7,308.9 L 747.1,302.6 L 760.0,287.6 L 758.7,282.0 L 754.8,279.6 L 747.1,279.6 L 738.2,290.7 L 727.9,295.5 L 725.3,292.3 L 722.8,284.4 L 718.9,285.2 L 712.5,279.6 L 718.9,270.9 L 721.5,265.4 Z"/></clipPath>
+        </defs>
+
+        <!-- Regions -->
+        <g id="regions">
+          <path id="region-mongolia" class="map-region" d="M 396.6,244.0 L 430.0,248.0 L 449.3,246.4 L 463.4,249.5 L 467.3,254.3 L 477.5,255.9 L 486.5,260.6 L 494.2,262.2 L 503.2,260.6 L 503.2,264.6 L 510.9,266.2 L 521.2,259.8 L 545.6,250.3 L 575.1,250.3 L 589.2,244.8 L 598.2,234.5 L 612.3,228.2 L 612.3,225.8 L 604.6,215.5 L 609.8,204.4 L 612.3,202.8 L 636.7,209.2 L 644.4,205.2 L 649.6,197.3 L 666.3,196.5 L 674.0,191.7 L 675.2,187.0 L 679.1,181.4 L 690.7,179.9 L 691.9,175.9 L 697.1,176.7 L 704.8,172.7 L 713.8,172.7 L 716.3,174.3 L 725.3,175.1 L 729.2,173.5 L 725.3,164.8 L 707.3,150.6 L 698.4,149.8 L 690.7,156.1 L 683.0,152.1 L 674.0,152.9 L 670.1,156.1 L 665.0,152.1 L 663.7,147.4 L 668.8,145.8 L 668.8,140.3 L 681.7,117.3 L 697.1,122.8 L 708.6,115.7 L 718.9,112.6 L 720.2,108.6 L 717.6,107.8 L 722.8,100.7 L 722.8,98.3 L 731.7,84.0 L 739.4,79.3 L 740.7,76.1 L 740.7,73.8 L 738.2,72.2 L 739.4,69.0 L 735.6,66.6 L 730.5,67.4 L 730.5,65.0 L 742.0,55.5 L 751.0,54.0 L 756.1,59.5 L 747.1,68.2 L 753.6,70.6 L 754.8,73.0 L 758.7,73.0 L 761.3,69.0 L 769.0,73.8 L 767.7,76.9 L 772.8,90.4 L 778.0,92.0 L 783.1,89.6 L 793.4,91.2 L 795.9,89.6 L 801.1,89.6 L 803.6,84.8 L 807.5,84.8 L 817.8,95.9 L 813.9,100.7 L 813.9,104.6 L 807.5,111.8 L 804.9,117.3 L 806.2,129.2 L 799.8,130.0 L 794.6,148.2 L 792.1,141.1 L 765.1,161.7 L 774.1,173.5 L 779.2,170.4 L 779.2,168.8 L 781.8,170.4 L 781.8,174.3 L 774.1,175.9 L 776.7,182.2 L 770.3,186.2 L 769.0,191.7 L 765.1,188.6 L 762.6,190.2 L 756.1,186.2 L 754.8,190.9 L 757.4,191.7 L 762.6,199.7 L 760.0,206.8 L 763.8,217.9 L 775.4,213.9 L 780.5,227.4 L 778.0,231.3 L 783.1,233.7 L 781.8,240.0 L 778.0,240.8 L 775.4,244.0 L 770.3,245.6 L 763.8,243.2 L 763.8,246.4 L 758.7,245.6 L 754.8,250.3 L 751.0,249.5 L 736.9,256.7 L 731.7,263.8 L 727.9,255.1 L 722.8,251.9 L 720.2,253.5 L 718.9,263.8 L 721.5,265.4 L 718.9,270.9 L 706.1,270.9 L 702.2,263.0 L 704.8,262.2 L 704.8,256.7 L 702.2,257.5 L 699.6,254.3 L 700.9,251.1 L 697.1,247.2 L 693.2,248.0 L 690.7,250.3 L 684.2,251.1 L 683.0,258.3 L 675.2,258.3 L 671.4,262.2 L 670.1,259.8 L 659.8,266.2 L 656.0,265.4 L 654.7,256.7 L 649.6,255.9 L 644.4,262.2 L 645.7,266.2 L 640.6,268.6 L 641.9,272.5 L 640.6,274.1 L 643.2,281.2 L 643.2,285.2 L 639.3,285.2 L 635.4,288.3 L 630.3,287.6 L 623.9,291.5 L 617.5,289.9 L 612.3,301.8 L 604.6,301.0 L 603.4,305.0 L 599.5,305.8 L 599.5,301.8 L 593.1,307.4 L 585.4,304.2 L 586.7,307.4 L 581.5,308.1 L 582.8,309.7 L 568.7,324.8 L 570.0,330.3 L 566.1,330.3 L 564.8,335.9 L 557.1,337.4 L 544.3,328.7 L 536.6,327.1 L 532.7,324.8 L 539.2,312.9 L 536.6,305.8 L 530.2,307.4 L 523.8,317.6 L 522.5,334.3 L 500.6,340.6 L 487.8,333.5 L 486.5,330.3 L 489.1,327.9 L 487.8,324.0 L 499.4,312.9 L 496.8,305.0 L 486.5,306.6 L 481.4,310.5 L 473.7,308.1 L 464.7,310.5 L 467.3,314.5 L 463.4,318.4 L 457.0,316.9 L 455.7,312.1 L 451.9,313.7 L 449.3,305.0 L 445.4,305.0 L 437.7,298.6 L 430.0,297.1 L 439.0,289.9 L 440.3,282.8 L 436.4,276.5 L 426.2,278.8 L 423.6,282.0 L 422.3,280.4 L 419.8,283.6 L 415.9,281.2 L 417.2,282.8 L 413.3,284.4 L 413.3,278.1 L 400.5,267.8 L 405.6,265.4 L 405.6,263.0 L 396.6,244.0 Z"/>
+          <path id="region-manchuria" class="map-region" d="M 721.5,265.4 L 718.9,263.8 L 720.2,253.5 L 722.8,251.9 L 727.9,255.1 L 731.7,263.8 L 736.9,256.7 L 751.0,249.5 L 754.8,250.3 L 758.7,245.6 L 763.8,246.4 L 763.8,243.2 L 770.3,245.6 L 775.4,244.0 L 778.0,240.8 L 781.8,240.0 L 783.1,233.7 L 778.0,231.3 L 780.5,227.4 L 775.4,213.9 L 763.8,217.9 L 760.0,206.8 L 762.6,199.7 L 757.4,191.7 L 754.8,190.9 L 756.1,186.2 L 762.6,190.2 L 765.1,188.6 L 769.0,191.7 L 770.3,186.2 L 776.7,182.2 L 774.1,175.9 L 781.8,174.3 L 780.5,168.8 L 774.1,173.5 L 765.1,161.7 L 792.1,141.1 L 794.6,148.2 L 799.8,130.0 L 806.2,129.2 L 804.9,117.3 L 807.5,111.8 L 813.9,104.6 L 813.9,100.7 L 817.8,95.9 L 807.5,84.8 L 803.6,84.8 L 801.1,89.6 L 795.9,89.6 L 793.4,91.2 L 783.1,89.6 L 778.0,92.0 L 772.8,90.4 L 767.7,76.9 L 769.0,73.8 L 761.3,69.0 L 758.7,73.0 L 754.8,73.0 L 753.6,70.6 L 747.1,68.2 L 756.1,59.5 L 751.0,54.0 L 783.1,50.0 L 801.1,58.7 L 803.6,56.3 L 811.3,58.7 L 812.6,61.9 L 819.0,64.3 L 817.8,67.4 L 820.3,69.0 L 822.9,74.5 L 825.5,75.3 L 824.2,79.3 L 830.6,89.6 L 829.3,91.2 L 831.9,90.4 L 830.6,94.3 L 835.7,100.7 L 837.0,109.4 L 840.9,110.2 L 839.6,116.5 L 843.4,121.3 L 857.6,122.1 L 862.7,126.0 L 867.8,124.4 L 879.4,134.7 L 885.8,134.7 L 883.2,138.7 L 888.4,145.0 L 885.8,148.2 L 890.9,156.1 L 912.8,155.3 L 914.1,151.4 L 920.5,148.2 L 926.9,148.2 L 937.2,143.4 L 950.0,142.6 L 944.9,145.8 L 942.3,150.6 L 944.9,156.1 L 942.3,160.1 L 939.7,160.1 L 937.2,163.2 L 937.2,165.6 L 932.0,176.7 L 933.3,181.4 L 926.9,189.4 L 925.6,194.1 L 923.0,194.9 L 920.5,202.0 L 917.9,203.6 L 903.8,198.1 L 898.6,203.6 L 890.9,206.8 L 894.8,221.0 L 893.5,227.4 L 894.8,234.5 L 892.2,241.6 L 882.0,245.6 L 884.5,246.4 L 884.5,250.3 L 879.4,244.8 L 878.1,240.8 L 874.3,240.0 L 871.7,249.5 L 866.5,250.3 L 860.1,258.3 L 847.3,258.3 L 851.1,266.2 L 848.6,270.1 L 833.2,267.0 L 834.5,266.2 L 830.6,262.2 L 826.7,264.6 L 819.0,277.3 L 812.6,278.8 L 795.9,290.7 L 789.5,300.2 L 779.2,300.2 L 775.4,305.0 L 775.4,312.1 L 760.0,312.1 L 752.3,317.6 L 745.9,318.4 L 743.3,312.9 L 749.7,308.9 L 747.1,302.6 L 760.0,287.6 L 758.7,282.0 L 754.8,279.6 L 747.1,279.6 L 738.2,290.7 L 727.9,295.5 L 725.3,292.3 L 722.8,284.4 L 718.9,285.2 L 712.5,279.6 L 718.9,270.9 L 721.5,265.4 Z"/>
+          <path id="region-xinjiang" class="map-region" d="M 385.1,244.8 L 378.7,249.5 L 380.0,252.7 L 382.5,254.3 L 378.7,259.8 L 368.4,265.4 L 367.1,262.2 L 358.1,267.8 L 350.4,274.9 L 347.9,282.0 L 336.3,282.8 L 329.9,301.0 L 326.0,306.6 L 326.0,312.1 L 293.9,321.6 L 296.5,326.4 L 300.4,324.8 L 299.1,333.5 L 306.8,340.6 L 310.6,346.9 L 301.6,352.5 L 302.9,355.7 L 306.8,357.2 L 306.8,365.2 L 304.2,365.9 L 291.4,362.0 L 290.1,365.2 L 287.5,365.2 L 279.8,361.2 L 273.4,360.4 L 270.8,358.0 L 252.9,358.8 L 236.2,363.6 L 234.9,369.1 L 227.2,372.3 L 219.5,371.5 L 206.6,377.8 L 191.2,377.0 L 187.4,372.3 L 181.0,371.5 L 174.5,378.6 L 169.4,380.2 L 151.4,377.0 L 148.9,379.4 L 150.1,381.8 L 148.9,381.0 L 143.7,388.1 L 142.4,393.7 L 132.2,394.5 L 130.9,396.8 L 119.3,389.7 L 116.8,380.2 L 116.8,375.5 L 107.8,376.2 L 98.8,373.1 L 94.9,369.1 L 89.8,369.9 L 85.9,365.9 L 87.2,358.0 L 84.7,354.1 L 79.5,353.3 L 78.2,349.3 L 73.1,348.5 L 70.5,350.1 L 69.3,347.7 L 65.4,346.9 L 65.4,344.6 L 70.5,344.6 L 74.4,340.6 L 70.5,338.2 L 71.8,335.1 L 70.5,322.4 L 62.8,318.4 L 60.3,318.4 L 59.0,320.8 L 55.1,320.0 L 53.9,315.3 L 55.1,312.9 L 50.0,305.8 L 56.4,303.4 L 56.4,300.2 L 55.1,298.6 L 57.7,293.9 L 70.5,288.3 L 69.3,285.2 L 75.7,286.8 L 80.8,282.8 L 83.4,289.1 L 92.4,287.6 L 100.1,276.5 L 110.3,276.5 L 118.0,272.5 L 118.0,269.3 L 147.6,257.5 L 148.9,253.5 L 147.6,247.2 L 148.9,243.2 L 152.7,242.4 L 151.4,239.3 L 156.6,236.9 L 151.4,219.5 L 151.4,211.5 L 145.0,207.6 L 145.0,205.2 L 170.7,197.3 L 175.8,200.5 L 182.2,200.5 L 178.4,192.5 L 189.9,164.0 L 198.9,168.0 L 214.3,168.0 L 216.9,170.4 L 225.9,167.2 L 228.5,163.2 L 225.9,148.2 L 229.7,142.6 L 241.3,140.3 L 245.1,135.5 L 243.9,133.1 L 245.1,130.0 L 259.3,129.2 L 260.6,132.4 L 258.0,133.9 L 263.1,137.1 L 261.8,139.5 L 269.5,143.4 L 272.1,147.4 L 278.5,150.6 L 284.9,149.8 L 287.5,152.9 L 292.7,152.9 L 296.5,156.1 L 299.1,164.0 L 304.2,168.8 L 306.8,175.9 L 304.2,180.7 L 306.8,186.2 L 301.6,190.9 L 301.6,194.9 L 304.2,200.5 L 314.5,202.8 L 342.7,205.2 L 360.7,216.3 L 369.7,217.1 L 369.7,221.8 L 372.3,224.2 L 377.4,236.1 L 383.8,241.6 L 385.1,244.8 Z"/>
+          <path id="region-tibet" class="map-region" d="M 129.6,400.0 L 132.2,394.5 L 142.4,393.7 L 143.7,388.1 L 148.9,381.0 L 150.1,381.8 L 148.9,379.4 L 151.4,377.0 L 169.4,380.2 L 174.5,378.6 L 181.0,371.5 L 187.4,372.3 L 191.2,377.0 L 206.6,377.8 L 219.5,371.5 L 227.2,372.3 L 234.9,369.1 L 236.2,363.6 L 252.9,358.8 L 270.8,358.0 L 273.4,360.4 L 279.8,361.2 L 287.5,365.2 L 282.4,365.9 L 283.7,368.3 L 287.5,370.7 L 287.5,377.0 L 283.7,377.8 L 284.9,386.5 L 288.8,387.3 L 287.5,390.5 L 288.8,396.0 L 286.2,402.4 L 292.7,411.9 L 301.6,418.2 L 311.9,418.2 L 319.6,423.8 L 323.5,423.8 L 324.8,425.3 L 335.0,425.3 L 342.7,430.1 L 346.6,428.5 L 351.7,430.9 L 359.4,427.7 L 367.1,430.9 L 364.6,433.3 L 367.1,432.5 L 369.7,435.6 L 371.0,442.0 L 376.1,444.3 L 378.7,442.0 L 381.2,445.9 L 382.5,439.6 L 386.4,443.6 L 391.5,444.3 L 390.2,438.8 L 397.9,437.2 L 399.2,428.5 L 404.4,429.3 L 410.8,432.5 L 414.6,441.2 L 421.0,449.1 L 417.2,453.1 L 422.3,461.0 L 424.9,487.9 L 422.3,490.3 L 422.3,495.8 L 419.8,495.0 L 419.8,492.6 L 418.5,494.2 L 417.2,501.4 L 419.8,504.5 L 418.5,506.9 L 413.3,508.5 L 412.1,503.7 L 410.8,508.5 L 401.8,501.4 L 397.9,509.3 L 399.2,512.4 L 394.1,515.6 L 386.4,508.5 L 374.8,506.1 L 369.7,508.5 L 368.4,511.6 L 353.0,518.8 L 347.9,528.3 L 344.0,529.9 L 322.2,531.4 L 320.9,520.4 L 314.5,518.8 L 314.5,512.4 L 311.9,510.1 L 306.8,513.2 L 301.6,509.3 L 288.8,506.9 L 286.2,507.7 L 278.5,518.0 L 278.5,522.7 L 277.2,525.1 L 273.4,521.2 L 274.7,510.9 L 272.1,508.5 L 264.4,512.4 L 260.6,511.6 L 258.0,514.0 L 249.0,514.0 L 243.9,508.5 L 241.3,508.5 L 240.0,512.4 L 234.9,508.5 L 233.6,512.4 L 228.5,504.5 L 227.2,506.1 L 220.8,504.5 L 220.8,499.0 L 216.9,500.6 L 210.5,497.4 L 207.9,495.0 L 206.6,488.7 L 205.3,487.9 L 197.6,489.5 L 192.5,482.4 L 177.1,473.6 L 175.8,468.9 L 165.5,468.1 L 163.0,474.4 L 160.4,470.5 L 146.3,464.1 L 141.2,457.8 L 130.9,455.4 L 127.0,450.7 L 128.3,445.9 L 125.7,442.0 L 127.0,440.4 L 123.2,436.4 L 121.9,429.3 L 127.0,426.1 L 129.6,432.5 L 134.7,428.5 L 132.2,417.4 L 125.7,408.7 L 125.7,400.8 L 129.6,400.0 Z"/>
+          <path id="region-core" class="map-region" d="M 584.1,652.6 L 581.5,652.6 L 581.5,649.4 L 577.7,638.3 L 580.2,629.6 L 577.7,628.8 L 571.3,630.4 L 572.5,639.1 L 570.0,637.6 L 570.0,627.3 L 564.8,627.3 L 563.6,624.9 L 558.4,628.1 L 552.0,625.7 L 545.6,625.7 L 540.4,622.5 L 540.4,620.1 L 535.3,618.5 L 534.0,611.4 L 536.6,605.1 L 535.3,602.7 L 523.8,601.9 L 518.6,599.5 L 518.6,597.2 L 514.8,594.0 L 508.3,598.0 L 507.1,603.5 L 500.6,606.7 L 498.1,604.3 L 495.5,609.0 L 490.4,605.1 L 489.1,608.3 L 486.5,604.3 L 482.7,610.6 L 473.7,605.1 L 471.1,611.4 L 464.7,612.2 L 463.4,609.8 L 460.8,615.4 L 464.7,625.7 L 463.4,634.4 L 460.8,632.8 L 455.7,633.6 L 454.4,623.3 L 446.7,628.8 L 439.0,628.1 L 436.4,617.8 L 426.2,616.2 L 428.7,608.3 L 427.5,605.9 L 430.0,599.5 L 421.0,597.2 L 418.5,583.7 L 421.0,580.5 L 410.8,581.3 L 404.4,585.3 L 401.8,584.5 L 404.4,580.5 L 403.1,575.0 L 401.8,575.0 L 401.8,569.5 L 404.4,567.9 L 405.6,560.0 L 410.8,557.6 L 410.8,553.6 L 413.3,554.4 L 415.9,549.7 L 418.5,548.9 L 417.2,545.7 L 418.5,544.1 L 419.8,536.2 L 418.5,519.6 L 415.9,517.2 L 413.3,519.6 L 410.8,508.5 L 412.1,503.7 L 413.3,508.5 L 418.5,506.9 L 419.8,504.5 L 417.2,501.4 L 418.5,494.2 L 419.8,492.6 L 419.8,495.0 L 422.3,495.8 L 422.3,490.3 L 424.9,487.9 L 422.3,461.0 L 417.2,453.1 L 421.0,449.1 L 414.6,441.2 L 410.8,432.5 L 404.4,429.3 L 399.2,428.5 L 397.9,437.2 L 390.2,438.8 L 391.5,444.3 L 386.4,443.6 L 382.5,439.6 L 381.2,445.9 L 378.7,442.0 L 376.1,444.3 L 371.0,442.0 L 369.7,435.6 L 367.1,432.5 L 364.6,433.3 L 367.1,430.9 L 359.4,427.7 L 351.7,430.9 L 346.6,428.5 L 342.7,430.1 L 335.0,425.3 L 324.8,425.3 L 323.5,423.8 L 319.6,423.8 L 311.9,418.2 L 301.6,418.2 L 292.7,411.9 L 286.2,402.4 L 288.8,396.0 L 287.5,390.5 L 288.8,387.3 L 284.9,386.5 L 283.7,377.8 L 287.5,377.0 L 287.5,370.7 L 283.7,368.3 L 282.4,365.9 L 290.1,365.2 L 291.4,362.0 L 304.2,365.9 L 306.8,365.2 L 306.8,357.2 L 302.9,355.7 L 301.6,352.5 L 310.6,346.9 L 306.8,340.6 L 299.1,333.5 L 300.4,324.8 L 296.5,326.4 L 293.9,321.6 L 326.0,312.1 L 326.0,306.6 L 329.9,301.0 L 336.3,282.8 L 347.9,282.0 L 350.4,274.9 L 358.1,267.8 L 367.1,262.2 L 368.4,265.4 L 378.7,259.8 L 382.5,254.3 L 380.0,252.7 L 378.7,249.5 L 385.1,245.6 L 396.6,244.0 L 405.6,263.0 L 405.6,265.4 L 400.5,267.8 L 413.3,278.1 L 413.3,284.4 L 417.2,282.8 L 415.9,281.2 L 419.8,283.6 L 422.3,280.4 L 423.6,282.0 L 426.2,278.8 L 436.4,276.5 L 440.3,282.8 L 439.0,289.9 L 430.0,297.1 L 437.7,298.6 L 445.4,305.0 L 449.3,305.0 L 451.9,313.7 L 455.7,312.1 L 457.0,316.9 L 463.4,318.4 L 467.3,314.5 L 464.7,310.5 L 473.7,308.1 L 481.4,310.5 L 486.5,306.6 L 496.8,305.0 L 499.4,312.9 L 487.8,324.0 L 489.1,327.9 L 486.5,330.3 L 487.8,333.5 L 500.6,340.6 L 522.5,334.3 L 523.8,317.6 L 530.2,307.4 L 536.6,305.8 L 539.2,312.9 L 532.7,324.8 L 536.6,327.1 L 544.3,328.7 L 557.1,337.4 L 564.8,335.9 L 566.1,330.3 L 570.0,330.3 L 568.7,324.8 L 582.8,309.7 L 581.5,308.1 L 586.7,307.4 L 585.4,304.2 L 593.1,307.4 L 599.5,301.8 L 599.5,305.8 L 603.4,305.0 L 604.6,301.0 L 612.3,301.8 L 617.5,289.9 L 623.9,291.5 L 630.3,287.6 L 635.4,288.3 L 639.3,285.2 L 643.2,285.2 L 643.2,281.2 L 640.6,274.1 L 641.9,272.5 L 640.6,268.6 L 645.7,266.2 L 644.4,262.2 L 649.6,255.9 L 654.7,256.7 L 656.0,265.4 L 659.8,266.2 L 670.1,259.8 L 671.4,262.2 L 675.2,258.3 L 683.0,258.3 L 684.2,251.1 L 690.7,250.3 L 693.2,248.0 L 697.1,247.2 L 700.9,251.1 L 699.6,254.3 L 702.2,257.5 L 704.8,256.7 L 704.8,262.2 L 702.2,263.0 L 706.1,270.9 L 718.9,270.9 L 712.5,279.6 L 718.9,285.2 L 722.8,284.4 L 725.3,292.3 L 727.9,295.5 L 722.8,300.2 L 721.5,305.0 L 713.8,311.3 L 707.3,313.7 L 702.2,312.1 L 700.9,308.9 L 698.4,310.5 L 694.5,319.2 L 702.2,327.9 L 713.8,327.9 L 720.2,336.7 L 715.0,339.0 L 715.0,342.2 L 720.2,346.2 L 725.3,346.2 L 727.9,341.4 L 736.9,333.5 L 738.2,327.9 L 743.3,322.4 L 744.6,333.5 L 747.1,336.7 L 757.4,339.8 L 761.3,337.4 L 762.6,339.8 L 767.7,339.8 L 769.0,342.2 L 767.7,350.1 L 765.1,352.5 L 756.1,350.9 L 754.8,354.1 L 745.9,355.7 L 745.9,358.8 L 749.7,362.0 L 740.7,363.6 L 743.3,369.1 L 739.4,365.9 L 725.3,376.2 L 729.2,385.0 L 720.2,384.2 L 720.2,387.3 L 725.3,392.1 L 734.3,396.0 L 743.3,419.8 L 744.6,426.9 L 749.7,430.1 L 751.0,435.6 L 757.4,438.8 L 758.7,444.3 L 757.4,453.8 L 758.7,460.2 L 769.0,458.6 L 771.5,461.8 L 772.8,472.1 L 767.7,472.8 L 767.7,476.0 L 761.3,483.1 L 763.8,495.0 L 758.7,495.0 L 758.7,502.9 L 754.8,504.5 L 754.8,506.9 L 751.0,506.9 L 752.3,510.1 L 748.4,511.6 L 745.9,521.2 L 739.4,522.7 L 739.4,525.9 L 743.3,528.3 L 740.7,528.3 L 739.4,530.7 L 733.0,531.4 L 733.0,533.8 L 735.6,534.6 L 736.9,540.2 L 733.0,541.7 L 735.6,544.1 L 730.5,543.3 L 729.2,548.1 L 726.6,548.1 L 729.2,557.6 L 722.8,562.3 L 721.5,564.7 L 718.9,563.1 L 709.9,573.4 L 707.3,573.4 L 707.3,575.0 L 703.5,576.6 L 703.5,579.7 L 698.4,582.9 L 697.1,586.9 L 693.2,590.0 L 688.1,590.8 L 690.7,596.4 L 684.2,594.0 L 680.4,598.8 L 679.1,603.5 L 670.1,605.9 L 666.3,605.1 L 665.0,607.5 L 657.3,606.7 L 650.9,612.2 L 647.0,609.0 L 641.9,609.8 L 639.3,615.4 L 647.0,616.2 L 648.3,618.5 L 643.2,620.1 L 641.9,622.5 L 635.4,618.5 L 629.0,621.7 L 626.5,626.5 L 618.8,628.8 L 616.2,627.3 L 605.9,628.1 L 602.1,630.4 L 594.4,630.4 L 593.1,632.8 L 594.4,638.3 L 590.5,639.1 L 593.1,650.2 L 599.5,655.8 L 602.1,655.0 L 593.1,670.0 L 591.8,678.7 L 586.7,680.3 L 584.1,684.3 L 581.5,684.3 L 579.0,689.0 L 568.7,685.9 L 563.6,682.7 L 563.6,666.1 L 570.0,661.3 L 572.5,655.8 L 584.1,652.6 Z M 525.0,377.0 L 526.3,376.2 L 523.8,377.0 L 525.0,377.0 Z M 635.4,616.9 L 635.8,615.2 L 635.3,615.2 L 635.4,616.9 Z"/>
+          <rect id="region-core-hatch" class="region-hatch" x="0" y="0" width="1000" height="850" fill="url(#hatchOccupied)" opacity="0" pointer-events="none" clip-path="url(#coreClip)"/>
+          <rect id="region-manchuria-hatch" class="region-hatch" x="0" y="0" width="1000" height="850" fill="url(#hatchPuppet)" opacity="0" pointer-events="none" clip-path="url(#manchuriaClip)"/>
+          <path id="region-taiwan" class="taiwan-shape" d="M 752.3,559.2 L 758.7,564.7 L 756.1,569.5 L 757.4,572.6 L 753.6,582.1 L 749.7,598.8 L 744.6,606.7 L 742.0,617.8 L 740.7,620.1 L 739.4,613.0 L 733.0,608.3 L 730.5,599.5 L 731.7,588.5 L 744.6,563.9 L 752.3,559.2 Z"/>
+          <path id="region-hongkong" class="hk-dot" d="M 636.3,616.6 L 635.4,616.9 L 635.3,615.2 L 635.8,615.2 L 636.3,616.6 Z M 649.6,616.2 L 640.6,616.2 L 639.3,615.4 L 640.6,611.4 L 644.4,609.0 L 648.3,609.0 L 648.3,611.4 L 650.9,611.4 L 649.6,616.2 Z"/>
+        </g>
+
+        <!-- Region labels -->
+        <g fill="var(--paper-dim)" font-size="13" font-family="Inter, sans-serif" opacity=".8" pointer-events="none">
+          <text x="221.1" y="274.3" text-anchor="middle">Xinjiang</text>
+          <text x="268.5" y="447.9" text-anchor="middle">Tibet</text>
+          <text x="640.9" y="220.8" text-anchor="middle">Binnen-Mongolië</text>
+          <text x="823.9" y="192.3" text-anchor="middle">Mantsjoerije</text>
+          <text x="547.9" y="441.5" font-size="14" fill="var(--paper)" opacity="1" text-anchor="middle">China Proper</text>
+          <text x="743.8" y="586.8" font-size="11" text-anchor="middle">Taiwan</text>
+          <text x="628.0" y="601.0" font-size="11" text-anchor="end">Hongkong</text>
+        </g>
+
+        <!-- City / event markers -->
+        <g id="markers" font-family="Inter, sans-serif">
+          <g class="city-dot" data-id="beijing" transform="translate(677.1,296.2)"><circle r="4.5"/><text x="9" y="4">Beijing</text></g>
+          <g class="city-dot" data-id="nanjing" transform="translate(712.0,437.6)"><circle r="4.5"/><text x="-9" y="-7" text-anchor="end">Nanjing</text></g>
+          <g class="city-dot" data-id="shanghai" transform="translate(751.1,452.5)"><circle r="4.5"/><text x="9" y="15">Shanghai</text></g>
+          <g class="city-dot" data-id="guangzhou" transform="translate(631.2,598.5)"><circle r="4.5"/><text x="-9" y="-7" text-anchor="end">Guangzhou</text></g>
+          <g class="city-dot" data-id="shenzhen" transform="translate(642.8,609.1)"><circle r="4.5"/><text x="9" y="16">Shenzhen</text></g>
+          <g class="city-dot" data-id="jiangxi" transform="translate(671.7,549.6)"><circle r="4.5"/><text x="-9" y="4" text-anchor="end">Jiangxi-basis</text></g>
+          <g class="city-dot" data-id="yanan" transform="translate(576.1,356.0)"><circle r="4.5"/><text x="-9" y="4" text-anchor="end">Yan'an</text></g>
+          <g class="city-dot" data-id="mukden" transform="translate(779.7,262.0)"><circle r="4.5"/><text x="9" y="4">Mukden</text></g>
+        </g>
+      </svg>
+      <p class="map-caption">Kaart gebaseerd op de huidige provinciegrenzen van China, gebruikt om historische machtsverhoudingen te tonen.</p>
+    </div>
+
+    <aside class="info-panel">
+      <p class="info-year" id="infoYear">1842</p>
+      <p class="info-regime-cn" id="infoRegimeCn">大清帝国</p>
+      <div class="info-block" id="infoBlock">
+        <p class="info-regime" id="infoRegime">Qing-dynastie</p>
+        <p class="info-ruler" id="infoRuler">Keizer Daoguang</p>
+        <p class="info-summary" id="infoSummary"></p>
+        <ul class="info-events" id="infoEvents"></ul>
+      </div>
+    </aside>
+  </main>
+
+  <section class="timeline-section">
+    <div class="timeline-controls">
+      <button class="ctrl-btn" id="prevBtn" title="Vorige periode" aria-label="Vorige periode">‹</button>
+      <button class="ctrl-btn" id="playBtn" aria-label="Afspelen">▶ Afspelen</button>
+      <button class="ctrl-btn" id="nextBtn" title="Volgende periode" aria-label="Volgende periode">›</button>
+      <span class="era-label-live" id="eraLive">Frame <strong id="eraIndexLive">1</strong> / <span id="eraTotalLive"></span></span>
+    </div>
+    <div class="timeline-track-wrap">
+      <div class="timeline-visual" id="timelineVisual">
+        <div class="timeline-fill" id="timelineFill"></div>
+        <div class="timeline-thumb" id="timelineThumb"></div>
+      </div>
+      <input type="range" id="timelineRange" min="0" max="22" step="1" value="0" aria-label="Tijdlijn: sleep of gebruik pijltjestoetsen om door de geschiedenis te bewegen">
+    </div>
+  </section>
+
+  <section class="legend-section" id="legend">
+    <h2 class="legend-title">Legenda</h2>
+    <div class="legend-item"><span class="legend-swatch" style="background:#c9a35e"></span><p><strong>Qing-dynastie</strong>Keizerlijk bewind, Hemels Mandaat</p></div>
+    <div class="legend-item"><span class="legend-swatch" style="background:#8a7a5a"></span><p><strong>Vroege republiek</strong>Yuan Shikai / warlordtijdperk</p></div>
+    <div class="legend-item"><span class="legend-swatch" style="background:#2f5f8a"></span><p><strong>Guomindang (GMD)</strong>Nationalistische regering</p></div>
+    <div class="legend-item"><span class="legend-swatch" style="background:#a6392c"></span><p><strong>CCP / basisgebied</strong>Communistische partij, later Volksrepubliek</p></div>
+    <div class="legend-item"><span class="legend-swatch" style="background:#5c1f1a"></span><p><strong>Japanse bezetting</strong>Bezet gebied tijdens de oorlog met Japan</p></div>
+    <div class="legend-item"><span class="legend-swatch" style="background:#d1a13b"></span><p><strong>Mantsjoekwo</strong>Japanse marionettenstaat (1932–1945)</p></div>
+    <div class="legend-item"><span class="legend-swatch" style="background:#4a6fa5"></span><p><strong>Britse kroonkolonie</strong>Hongkong tot 1997</p></div>
+    <div class="legend-item"><span class="legend-swatch" style="background:#b5432c"></span><p><strong>Hervormingsperiode</strong>PRC onder Deng / Jiang, markt­opening</p></div>
+    <p class="legend-note">Xinjiang, Tibet en Binnen-Mongolië volgen in dit overzicht steeds de kleur van het nationale bestuur — regionale autonomiebewegingen worden in het onderliggende verslag niet behandeld en zijn hier dus niet apart uitgewerkt. De kaart is opgebouwd uit de huidige provinciegrenzen van China en is bedoeld om machtsverhoudingen te tonen, niet als exacte historische grenskaart.</p>
+  </section>
+
+  <footer>
+    Interactieve visualisatie bij het geschiedenisverslag "Modern China (1842–2011)" van Yannis Raijmakers &amp; Thijn Köhne, SG Were Di. Gebruik de tijdlijn, pijltjestoetsen of de afspeelknop om door de 23 periodes te bewegen. Bronvermelding voor de onderliggende feiten: zie de bibliografie van het verslag.
+  </footer>
+
+</div>
+
+<script>
+(function(){
+
+  const MARKER_META = {
+    beijing:{}, nanjing:{}, shanghai:{}, guangzhou:{}, shenzhen:{}, jiangxi:{}, yanan:{}, mukden:{}
+  };
+
+  const ERAS = [
+    {
+      year:1842, regime:"Qing-dynastie", regimeCn:"大清帝国", ruler:"Keizer Daoguang",
+      summary:"Na de Eerste Opiumoorlog dwingt Groot-Brittannië het Verdrag van Nanking af. Hongkong gaat naar de Britse kroon, vijf havens gaan open voor buitenlandse handel en China verliest de controle over zijn eigen importtarieven.",
+      events:["Verdrag van Nanking (1842)","Hongkong afgestaan aan Groot-Brittannië","Eerste van de 'ongelijke verdragen'"],
+      colors:{xinjiang:"#c9a35e",tibet:"#c9a35e",mongolia:"#c9a35e",manchuria:"#c9a35e",core:"#c9a35e",taiwan:"#c9a35e",hongkong:"#4a6fa5"},
+      flags:["flag-qing","flag-uk"], markers:["guangzhou"], hatch:{}
+    },
+    {
+      year:1860, regime:"Qing-dynastie", regimeCn:"大清帝国", ruler:"Keizer Xianfeng",
+      summary:"De Tweede Opiumoorlog eindigt met de Verdragen van Tianjin en Peking. Meer havens openen, buitenlandse gezanten vestigen zich in Beijing en het rijk moet opnieuw grote herstelbetalingen doen.",
+      events:["Verdrag van Tianjin (1858)","Verdrag van Peking (1860)","Buitenlandse vestigingen toegelaten op Chinese bodem"],
+      colors:{xinjiang:"#c9a35e",tibet:"#c9a35e",mongolia:"#c9a35e",manchuria:"#c9a35e",core:"#c9a35e",taiwan:"#c9a35e",hongkong:"#4a6fa5"},
+      flags:["flag-qing","flag-uk"], markers:["beijing"], hatch:{}
+    },
+    {
+      year:1895, regime:"Qing-dynastie (verzwakt)", regimeCn:"大清帝国", ruler:"Keizerin-weduwe Cixi",
+      summary:"De Zelfversterkingsbeweging blijkt te beperkt: China verliest de Chinees-Japanse Oorlog. Het Verdrag van Shimonoseki dwingt de Qing om Taiwan aan Japan af te staan en zware herstelbetalingen te doen.",
+      events:["Nederlaag in de Chinees-Japanse Oorlog","Verdrag van Shimonoseki (1895)","Taiwan wordt Japanse kolonie"],
+      colors:{xinjiang:"#c9a35e",tibet:"#c9a35e",mongolia:"#c9a35e",manchuria:"#c9a35e",core:"#c9a35e",taiwan:"#efe9da",hongkong:"#4a6fa5"},
+      flags:["flag-qing","flag-japan"], markers:[], hatch:{}
+    },
+    {
+      year:1901, regime:"Qing-dynastie (op sterven na dood)", regimeCn:"大清帝国", ruler:"Keizerin-weduwe Cixi",
+      summary:"Na de gewelddadig neergeslagen Bokseropstand legt het Bokserprotocol China enorme herstelbetalingen op en dwingt het buitenlandse troepen op Chinese bodem af. De soevereiniteit van het rijk is nog maar een schaduw.",
+      events:["Bokseropstand neergeslagen door acht landen","Bokserprotocol (1901)","Buitenlandse troepen permanent gestationeerd"],
+      colors:{xinjiang:"#c9a35e",tibet:"#c9a35e",mongolia:"#c9a35e",manchuria:"#c9a35e",core:"#c9a35e",taiwan:"#efe9da",hongkong:"#4a6fa5"},
+      flags:["flag-qing"], markers:["beijing"], hatch:{}
+    },
+    {
+      year:1911, regime:"Val van de Qing", regimeCn:"辛亥革命", ruler:"Puyi (afgezet) → Sun Yat-sen",
+      summary:"De Xinhai-revolutie verzwakt het keizerlijk gezag in provincie na provincie. In oktober 1911 wordt de tienjarige keizer Puyi afgezet — het einde van meer dan tweeduizend jaar keizerlijk bewind. De Republiek China wordt uitgeroepen.",
+      events:["Xinhai-revolutie breekt uit","Afzetting van keizer Puyi","Republiek China uitgeroepen"],
+      colors:{xinjiang:"#8a7a5a",tibet:"#8a7a5a",mongolia:"#8a7a5a",manchuria:"#8a7a5a",core:"#8a7a5a",taiwan:"#efe9da",hongkong:"#4a6fa5"},
+      flags:["flag-five"], markers:["beijing"], hatch:{}
+    },
+    {
+      year:1915, regime:"Vroege republiek", regimeCn:"中华民国", ruler:"President Yuan Shikai",
+      summary:"Sun Yat-sen richt de Guomindang op rond zijn Drie Volksbeginselen, maar oud-Qing-generaal Yuan Shikai grijpt de presidentiële macht en probeert zichzelf zelfs tot keizer te kronen. Het land drijft af naar verbrokkeling.",
+      events:["Oprichting van de Guomindang (1912)","Yuan Shikai wordt alleenheerser","Poging tot herstel van het keizerschap mislukt"],
+      colors:{xinjiang:"#8a7a5a",tibet:"#8a7a5a",mongolia:"#8a7a5a",manchuria:"#8a7a5a",core:"#8a7a5a",taiwan:"#efe9da",hongkong:"#4a6fa5"},
+      flags:["flag-five"], markers:["beijing"], hatch:{}
+    },
+    {
+      year:1919, regime:"Warlordtijdperk & 4-mei-beweging", regimeCn:"军阀时代", ruler:"Regionale krijgsheren",
+      summary:"Na Yuan Shikai's dood valt China feitelijk uiteen onder regionale krijgsheren. Het Verdrag van Versailles geeft Duits gebied in Shandong aan Japan in plaats van terug aan China — een vernedering die uitmondt in de studentenprotesten van de 4-mei-beweging.",
+      events:["China verdeeld onder regionale warlords","Verdrag van Versailles: Shandong naar Japan","4-mei-beweging: studentenprotesten in Beijing"],
+      colors:{xinjiang:"#8a7a5a",tibet:"#8a7a5a",mongolia:"#8a7a5a",manchuria:"#8a7a5a",core:"#786a4d",taiwan:"#efe9da",hongkong:"#4a6fa5"},
+      flags:["flag-five"], markers:["beijing"], hatch:{}
+    },
+    {
+      year:1921, regime:"Warlordtijdperk", regimeCn:"军阀时代", ruler:"Regionale krijgsheren",
+      summary:"In Shanghai richten Chen Duxiu en Li Dazhao de Chinese Communistische Partij op, geïnspireerd door de Russische Revolutie. Het is nog een kleine groep intellectuelen — maar het begin van een beweging die de koers van China zal veranderen.",
+      events:["Oprichting van de CCP in Shanghai (1921)","Steun vanuit de Sovjet-Unie begint"],
+      colors:{xinjiang:"#8a7a5a",tibet:"#8a7a5a",mongolia:"#8a7a5a",manchuria:"#8a7a5a",core:"#786a4d",taiwan:"#efe9da",hongkong:"#4a6fa5"},
+      flags:["flag-five"], markers:["shanghai"], hatch:{}
+    },
+    {
+      year:1926, regime:"Eerste Verenigde Front", regimeCn:"国共合作", ruler:"Chiang Kai-shek (GMD) / Mao Zedong (CCP)",
+      summary:"GMD en CCP werken tijdelijk samen tegen de warlords, gesteund door Sovjet-adviseurs. De Noordelijke Expeditie brengt een groot deel van China onder nationale controle — een schijnbare eenheid die niet zal standhouden.",
+      events:["Eerste Verenigde Front (1923)","Noordelijke Expeditie (1926–1928)","Groot deel van China herenigd onder GMD"],
+      colors:{xinjiang:"#2f5f8a",tibet:"#2f5f8a",mongolia:"#2f5f8a",manchuria:"#8a7a5a",core:"#2f5f8a",taiwan:"#efe9da",hongkong:"#4a6fa5"},
+      flags:["flag-gmd"], markers:["beijing"], hatch:{}
+    },
+    {
+      year:1927, regime:"Nanjing-decennium (GMD) & CCP-terugtocht", regimeCn:"国民政府", ruler:"Chiang Kai-shek",
+      summary:"Chiang Kai-shek breekt gewelddadig met de communisten: bij de Sjanghai-zuivering worden duizenden vakbondsleden en linkse sympathisanten opgepakt en geëxecuteerd. De CCP trekt zich terug naar het platteland van Jiangxi en bouwt daar onder Mao een boerenbeweging op.",
+      events:["Sjanghai-zuivering / Wit Terreur (1927)","Einde van het Verenigde Front","CCP bouwt basisgebied op in Jiangxi"],
+      colors:{xinjiang:"#2f5f8a",tibet:"#2f5f8a",mongolia:"#2f5f8a",manchuria:"#8a7a5a",core:"#2f5f8a",taiwan:"#efe9da",hongkong:"#4a6fa5"},
+      flags:["flag-gmd"], markers:["shanghai","jiangxi"], hatch:{}
+    },
+    {
+      year:1932, regime:"GMD-regering vs. Japanse marionettenstaat", regimeCn:"满洲国", ruler:"Chiang Kai-shek / Puyi (boegbeeld)",
+      summary:"Na het Mukden-incident bezet Japan Mantsjoerije en sticht er de marionettenstaat Mantsjoekwo, met de afgezette keizer Puyi als machteloos staatshoofd. De rest van China blijft onder GMD-bewind, met CCP-enclaves in het zuiden.",
+      events:["Mukden-incident (1931)","Mantsjoekwo opgericht (1932)","Puyi als Japans boegbeeld"],
+      colors:{xinjiang:"#2f5f8a",tibet:"#2f5f8a",mongolia:"#2f5f8a",manchuria:"#d1a13b",core:"#2f5f8a",taiwan:"#efe9da",hongkong:"#4a6fa5"},
+      flags:["flag-gmd","flag-manchukuo"], markers:["mukden","jiangxi"], hatch:{manchuria:"puppet"}
+    },
+    {
+      year:1935, regime:"De Lange Mars", regimeCn:"长征", ruler:"Chiang Kai-shek / Mao Zedong",
+      summary:"Onder militaire druk trekt het Rode Leger van Mao vanuit Jiangxi bijna een jaar lang naar het noordwesten, naar Yan'an in Shaanxi. Tienduizenden overleven de tocht niet — maar Mao's positie binnen de CCP wordt er sterker door.",
+      events:["Lange Mars: Jiangxi → Yan'an (1934–1935)","~130.000 vertrekken, velen overleven het niet","Mao versterkt zijn leiderschap"],
+      colors:{xinjiang:"#2f5f8a",tibet:"#2f5f8a",mongolia:"#2f5f8a",manchuria:"#d1a13b",core:"#2f5f8a",taiwan:"#efe9da",hongkong:"#4a6fa5"},
+      flags:["flag-gmd","flag-manchukuo"], markers:["jiangxi","yanan"], hatch:{manchuria:"puppet"}
+    },
+    {
+      year:1937, regime:"Tweede Chinees-Japanse Oorlog", regimeCn:"抗日战争", ruler:"Chiang Kai-shek (teruggetrokken) / Mao Zedong (Yan'an)",
+      summary:"Japan valt breed binnen en verovert de kuststeden. In Nanking vindt een massamoord plaats op tussen de 100.000 en 300.000 burgers en krijgsgevangenen. De GMD-regering trekt zich terug landinwaarts; de CCP houdt stand vanuit Yan'an.",
+      events:["Bloedbad van Nanking (1937)","Grote delen van oostkust bezet door Japan","GMD-regering trekt zich terug landinwaarts"],
+      colors:{xinjiang:"#2f5f8a",tibet:"#2f5f8a",mongolia:"#2f5f8a",manchuria:"#d1a13b",core:"#2f5f8a",taiwan:"#efe9da",hongkong:"#4a6fa5"},
+      flags:["flag-gmd","flag-japan"], markers:["nanjing","yanan"], hatch:{manchuria:"puppet",core:"occupied"}
+    },
+    {
+      year:1945, regime:"Einde Japanse bezetting, hervatte burgeroorlog", regimeCn:"国共内战", ruler:"Chiang Kai-shek vs. Mao Zedong",
+      summary:"Met de Japanse capitulatie keert Taiwan terug naar Chinees bestuur en valt Mantsjoerije weer open. Vrijwel meteen laait de burgeroorlog tussen GMD en CCP weer op, nu om de volledige macht over het land.",
+      events:["Japanse capitulatie","Taiwan terug onder Chinees bestuur","Burgeroorlog GMD–CCP hervat"],
+      colors:{xinjiang:"#2f5f8a",tibet:"#2f5f8a",mongolia:"#2f5f8a",manchuria:"#2f5f8a",core:"#2f5f8a",taiwan:"#2f5f8a",hongkong:"#4a6fa5"},
+      flags:["flag-gmd"], markers:["nanjing"], hatch:{}
+    },
+    {
+      year:1949, regime:"Stichting van de Volksrepubliek China", regimeCn:"中华人民共和国成立", ruler:"Mao Zedong (vasteland) / Chiang Kai-shek (Taiwan)",
+      summary:"Op 1 oktober roept Mao Zedong vanaf de Poort van de Hemelse Vrede de Volksrepubliek China uit. Chiang Kai-shek vlucht in december met zijn regering naar Taiwan — het begin van een blijvende scheiding tussen vasteland en eiland.",
+      events:["Stichting Volksrepubliek China (1 okt. 1949)","Chiang Kai-shek vlucht naar Taiwan (dec. 1949)","CCP krijgt controle over vrijwel heel het vasteland"],
+      colors:{xinjiang:"#a6392c",tibet:"#a6392c",mongolia:"#a6392c",manchuria:"#a6392c",core:"#a6392c",taiwan:"#2f5f8a",hongkong:"#4a6fa5"},
+      flags:["flag-prc","flag-gmd"], markers:["beijing"], hatch:{}
+    },
+    {
+      year:1956, regime:"Volksrepubliek China — bondgenootschap met de USSR", regimeCn:"中华人民共和国", ruler:"Mao Zedong",
+      summary:"China leunt zwaar op de Sovjet-Unie: kennis, geld, wapens en het Sovjetmodel vormen de basis van het eerste Vijfjarenplan. Tegelijk sluit het Westen, vooral de VS, China buiten — het land raakt economisch en cultureel geïsoleerd.",
+      events:["Eerste Vijfjarenplan (1953–1957) naar Sovjetmodel","Chinese studenten naar Moskou gestuurd","Isolatie van het Westen"],
+      colors:{xinjiang:"#a6392c",tibet:"#a6392c",mongolia:"#a6392c",manchuria:"#a6392c",core:"#a6392c",taiwan:"#2f5f8a",hongkong:"#4a6fa5"},
+      flags:["flag-prc","flag-ussr"], markers:["beijing"], hatch:{}
+    },
+    {
+      year:1959, regime:"De Grote Sprong Voorwaarts", regimeCn:"大跃进", ruler:"Mao Zedong",
+      summary:"Mao wil China in enkele jaren tot industriestaat maken: boeren in communes, privébezit afgeschaft, staalproductie in primitieve ovens. De landbouw stort in en tussen 1958 en 1962 sterven ongeveer dertig miljoen mensen van honger.",
+      events:["Vorming van landbouwcommunes (1958)","Mislukte industrialisatie met 'kleine staalovens'","Hongersnood: ca. 30 miljoen doden (1958–1962)"],
+      colors:{xinjiang:"#8c1f1f",tibet:"#8c1f1f",mongolia:"#8c1f1f",manchuria:"#8c1f1f",core:"#8c1f1f",taiwan:"#2f5f8a",hongkong:"#4a6fa5"},
+      flags:["flag-prc"], markers:["beijing"], hatch:{}
+    },
+    {
+      year:1969, regime:"De Culturele Revolutie", regimeCn:"文化大革命", ruler:"Mao Zedong",
+      summary:"Om zijn macht te herstellen roept Mao jongeren op als Rode Gardes op te treden tegen 'kapitalistische invloeden'. Tempels, boeken en onderwijsinstellingen worden vernietigd; een angstcultuur van beschuldiging en vervolging beheerst het land tot Mao's dood in 1976.",
+      events:["Rode Gardes en het Rode Boekje (1966)","Vernietiging van tempels, boeken en tradities","Angstcultuur en politieke vervolging"],
+      colors:{xinjiang:"#8c1f1f",tibet:"#8c1f1f",mongolia:"#8c1f1f",manchuria:"#8c1f1f",core:"#8c1f1f",taiwan:"#2f5f8a",hongkong:"#4a6fa5"},
+      flags:["flag-prc"], markers:["beijing"], hatch:{}
+    },
+    {
+      year:1978, regime:"Deng Xiaoping — de Vier Moderniseringen", regimeCn:"四个现代化", ruler:"Deng Xiaoping",
+      summary:"Na Mao's dood kiest Deng Xiaoping voor praktische vooruitgang boven ideologie: landbouw, industrie, defensie en wetenschap moeten moderniseren. Boeren mogen eigen opbrengst houden, staatsbedrijven krijgen meer vrijheid — het begin van de overgang naar een markt­economie.",
+      events:["Vier Moderniseringen aangekondigd (1978)","Landbouwhervorming: boeren houden deel van opbrengst","Eerste stappen naar markt­economie"],
+      colors:{xinjiang:"#b5432c",tibet:"#b5432c",mongolia:"#b5432c",manchuria:"#b5432c",core:"#b5432c",taiwan:"#2f5f8a",hongkong:"#4a6fa5"},
+      flags:["flag-prc"], markers:["beijing"], hatch:{}
+    },
+    {
+      year:1989, regime:"Economische vrijheid, politieke controle", regimeCn:"天安门事件", ruler:"Deng Xiaoping",
+      summary:"Speciale Economische Zones zoals Shenzhen trekken buitenlandse investeringen aan en de export groeit snel — maar politieke vrijheid blijft verboden. Als studenten en arbeiders op het Tiananmenplein protesteren tegen corruptie en voor meer inspraak, slaat het leger de protesten met geweld neer.",
+      events:["Speciale Economische Zone Shenzhen groeit snel","Protesten op het Tiananmenplein (1989)","Protesten met geweld neergeslagen"],
+      colors:{xinjiang:"#b5432c",tibet:"#b5432c",mongolia:"#b5432c",manchuria:"#b5432c",core:"#b5432c",taiwan:"#2f5f8a",hongkong:"#4a6fa5"},
+      flags:["flag-prc"], markers:["beijing","shenzhen"], hatch:{}
+    },
+    {
+      year:1997, regime:"Hongkong keert terug naar China", regimeCn:"香港回归", ruler:"Jiang Zemin",
+      summary:"Onder Jiang Zemin worden Dengs hervormingen doorgezet en groeien steden als Shanghai uit tot internationale handelscentra. In 1997 draagt Groot-Brittannië Hongkong over aan China, onder het principe 'één land, twee systemen'.",
+      events:["Jiang Zemin zet economische openstelling voort","Hongkong terug naar China (1997)","'Eén land, twee systemen'"],
+      colors:{xinjiang:"#b5432c",tibet:"#b5432c",mongolia:"#b5432c",manchuria:"#b5432c",core:"#b5432c",taiwan:"#2f5f8a",hongkong:"#5c8374"},
+      flags:["flag-prc"], markers:["shanghai","guangzhou"], hatch:{}
+    },
+    {
+      year:2001, regime:"Toetreding tot de Wereldhandelsorganisatie", regimeCn:"加入世贸组织", ruler:"Jiang Zemin",
+      summary:"China treedt toe tot de WTO en krijgt toegang tot de wereldmarkt. Goedkope arbeid, buitenlandse investeringen en export maken het land in korte tijd tot de 'werkplaats van de wereld' — economische vrijheid gecombineerd met sterke politieke controle.",
+      events:["Toetreding tot de WTO (2001)","Snelle groei van export en industrie","China wordt 'werkplaats van de wereld'"],
+      colors:{xinjiang:"#c1462e",tibet:"#c1462e",mongolia:"#c1462e",manchuria:"#c1462e",core:"#c1462e",taiwan:"#2f5f8a",hongkong:"#5c8374"},
+      flags:["flag-prc"], markers:["shanghai","guangzhou"], hatch:{}
+    },
+    {
+      year:2011, regime:"China als moderne wereldmacht", regimeCn:"现代化强国", ruler:"Hu Jintao",
+      summary:"Aan het einde van deze periode is China niet langer slachtoffer van buitenlandse invloed, maar een industriële grootmacht met een groeiende middenklasse — een land dat afhankelijkheid heeft ingezet om macht te verkrijgen, terwijl de Communistische Partij stevig aan het bewind blijft.",
+      events:["Industriële grootmacht met groeiende middenklasse","Wereldwijde afhankelijkheid van Chinese productie","Communistische Partij blijft aan de macht"],
+      colors:{xinjiang:"#c1462e",tibet:"#c1462e",mongolia:"#c1462e",manchuria:"#c1462e",core:"#c1462e",taiwan:"#2f5f8a",hongkong:"#5c8374"},
+      flags:["flag-prc"], markers:["shanghai","beijing"], hatch:{}
+    }
+  ];
+
+  const YEAR_MIN = ERAS[0].year, YEAR_MAX = ERAS[ERAS.length-1].year;
+  const regionEls = {
+    xinjiang: document.getElementById('region-xinjiang'),
+    tibet: document.getElementById('region-tibet'),
+    mongolia: document.getElementById('region-mongolia'),
+    manchuria: document.getElementById('region-manchuria'),
+    core: document.getElementById('region-core'),
+    taiwan: document.getElementById('region-taiwan'),
+    hongkong: document.getElementById('region-hongkong')
+  };
+  const coreHatch = document.getElementById('region-core-hatch');
+  const manchuriaHatch = document.getElementById('region-manchuria-hatch');
+
+  const flagCluster = document.getElementById('flagCluster');
+  const infoYear = document.getElementById('infoYear');
+  const infoRegimeCn = document.getElementById('infoRegimeCn');
+  const infoRegime = document.getElementById('infoRegime');
+  const infoRuler = document.getElementById('infoRuler');
+  const infoSummary = document.getElementById('infoSummary');
+  const infoEvents = document.getElementById('infoEvents');
+  const infoBlock = document.getElementById('infoBlock');
+
+  const timelineFill = document.getElementById('timelineFill');
+  const timelineThumb = document.getElementById('timelineThumb');
+  const timelineVisual = document.getElementById('timelineVisual');
+  const timelineRange = document.getElementById('timelineRange');
+  const eraIndexLive = document.getElementById('eraIndexLive');
+  const eraTotalLive = document.getElementById('eraTotalLive');
+  const playBtn = document.getElementById('playBtn');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  timelineRange.max = ERAS.length - 1;
+  eraTotalLive.textContent = ERAS.length;
+
+  // Build ticks + labels positioned proportionally by year
+  ERAS.forEach((era, i) => {
+    const pct = ((era.year - YEAR_MIN) / (YEAR_MAX - YEAR_MIN)) * 100;
+    const isMajor = [1842,1911,1949,1976,1978,2011].includes(era.year);
+
+    const tick = document.createElement('div');
+    tick.className = 'timeline-tick' + (isMajor ? ' major' : '');
+    tick.style.left = pct + '%';
+    tick.addEventListener('click', () => goTo(i));
+    timelineVisual.appendChild(tick);
+
+    if (isMajor || i % 2 === 0) {
+      const label = document.createElement('div');
+      label.className = 'timeline-tick-label';
+      label.style.left = pct + '%';
+      label.textContent = era.year;
+      label.dataset.index = i;
+      label.addEventListener('click', () => goTo(i));
+      timelineVisual.appendChild(label);
+    }
+  });
+  const allLabels = () => document.querySelectorAll('.timeline-tick-label');
+
+  let current = 0;
+  let playing = false;
+  let playTimer = null;
+
+  function setFlags(era){
+    flagCluster.innerHTML = '';
+    era.flags.forEach((fid, i) => {
+      const badge = document.createElement('div');
+      badge.className = 'flag-badge';
+      badge.style.animationDelay = (i * 90) + 'ms';
+      const labelMap = {
+        'flag-qing':'Qing-keizerrijk','flag-five':'Republiek (vijfkleurenvlag)','flag-gmd':'Guomindang / ROC',
+        'flag-japan':'Japanse bezetting','flag-manchukuo':'Mantsjoekwo','flag-prc':'Volksrepubliek China',
+        'flag-ussr':'Sovjet-bondgenootschap','flag-uk':'Britse kroonkolonie (Hongkong)'
+      };
+      badge.innerHTML = '<svg><use href="#'+fid+'"/></svg><span>'+labelMap[fid]+'</span>';
+      flagCluster.appendChild(badge);
+    });
+  }
+
+  function setMarkers(era){
+    document.querySelectorAll('.city-dot').forEach(dot => {
+      const id = dot.dataset.id;
+      const active = era.markers.includes(id);
+      dot.classList.toggle('active', active);
+      const circle = dot.querySelector('circle');
+      if (active) { circle.classList.add('pulse'); } else { circle.classList.remove('pulse'); }
+    });
+  }
+
+  function applyEra(index, instant){
+    const era = ERAS[index];
+    if (instant) {
+      Object.keys(regionEls).forEach(k => regionEls[k].style.transition = 'none');
+      coreHatch.style.transition = 'none';
+      manchuriaHatch.style.transition = 'none';
+    }
+    Object.keys(regionEls).forEach(k => { regionEls[k].style.fill = era.colors[k]; });
+    coreHatch.style.opacity = era.hatch.core === 'occupied' ? 0.9 : 0;
+    manchuriaHatch.style.opacity = era.hatch.manchuria === 'puppet' ? 0.85 : 0;
+    if (instant) {
+      void regionEls.core.offsetWidth; // force reflow
+      Object.keys(regionEls).forEach(k => regionEls[k].style.transition = '');
+      coreHatch.style.transition = '';
+      manchuriaHatch.style.transition = '';
+    }
+
+    infoBlock.style.opacity = 0;
+    setTimeout(() => {
+      infoYear.textContent = era.year;
+      infoRegimeCn.textContent = era.regimeCn;
+      infoRegime.textContent = era.regime;
+      infoRuler.textContent = era.ruler;
+      infoSummary.textContent = era.summary;
+      infoEvents.innerHTML = '';
+      era.events.forEach(ev => {
+        const li = document.createElement('li');
+        li.textContent = ev;
+        infoEvents.appendChild(li);
+      });
+      infoBlock.style.opacity = 1;
+    }, instant ? 0 : 220);
+
+    setFlags(era);
+    setMarkers(era);
+
+    const pct = ((era.year - YEAR_MIN) / (YEAR_MAX - YEAR_MIN)) * 100;
+    timelineFill.style.width = pct + '%';
+    timelineThumb.style.left = pct + '%';
+    timelineRange.value = index;
+    eraIndexLive.textContent = index + 1;
+    allLabels().forEach(l => l.classList.toggle('current', Number(l.dataset.index) === index));
+  }
+
+  function goTo(index, instant){
+    index = Math.max(0, Math.min(ERAS.length - 1, index));
+    current = index;
+    applyEra(index, !!instant);
+  }
+
+  timelineRange.addEventListener('input', (e) => {
+    stopPlaying();
+    goTo(Number(e.target.value));
+  });
+
+  prevBtn.addEventListener('click', () => { stopPlaying(); goTo(current - 1); });
+  nextBtn.addEventListener('click', () => { stopPlaying(); goTo(current + 1); });
+
+  function stopPlaying(){
+    playing = false;
+    clearTimeout(playTimer);
+    playBtn.innerHTML = '▶ Afspelen';
+  }
+
+  function startPlaying(){
+    playing = true;
+    playBtn.innerHTML = '❚❚ Pauzeren';
+    step();
+  }
+
+  function step(){
+    if (!playing) return;
+    if (current >= ERAS.length - 1) { stopPlaying(); return; }
+    playTimer = setTimeout(() => {
+      if (!playing) return;
+      goTo(current + 1);
+      step();
+    }, 2600);
+  }
+
+  playBtn.addEventListener('click', () => {
+    if (playing) { stopPlaying(); }
+    else {
+      if (current >= ERAS.length - 1) goTo(0, true);
+      startPlaying();
+    }
+  });
+
+  // init
+  goTo(0, true);
+
+})();
+</script>
+</body>
+</html>
