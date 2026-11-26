@@ -1,10 +1,12 @@
 # Van Keizerrijk tot Wereldmacht — China 1842–2011
 
-Een interactieve, zelfstandige HTML-visualisatie bij het geschiedenisverslag *"Modern China"* van Yannis Raijmakers & Thijn Köhne (SG Were Di). De kaart toont hoe de politieke macht in China verschoof tussen keizerrijk, republiek, bezetter en partij, en hoe dat samenhing met China's afhankelijkheid van — en latere invloed op — de buitenwereld.
+**Live:** https://thijnperd.github.io/Chinanimatie/
+
+Een interactieve, zelfstandige HTML-visualisatie bij het geschiedenisverslag *"Modern China"* van Yannis Raijmakers & Thijn Köhne (SG Were Di). De kaart toont hoe de politieke macht in China verschoof tussen keizerrijk, republiek, bezetter en partij, en hoe dat samenhing met China's afhankelijkheid van en latere invloed op de buitenwereld.
 
 ## Bestand
 
-- `china-timeline.html` — het volledige interactieve overzicht (open direct in een browser, geen server of installatie nodig).
+- `index.html` — het volledige interactieve overzicht (open direct in een browser, geen server of installatie nodig).
 
 ## Wat het doet
 
@@ -18,7 +20,7 @@ Een interactieve, zelfstandige HTML-visualisatie bij het geschiedenisverslag *"M
 
 ## Gebruik
 
-1. Open `china-timeline.html` in elke moderne browser (Chrome, Firefox, Safari, Edge).
+1. Open `index.html` in elke moderne browser (Chrome, Firefox, Safari, Edge) of bekijk de [live versie](https://thijnperd.github.io/Chinanimatie/).
 2. Sleep de tijdlijn onderaan, klik op een jaartal, of gebruik de ‹ › knoppen om door de periodes te navigeren.
 3. Klik op **▶ Afspelen** om automatisch door de hele geschiedenis te lopen (elke periode duurt ca. 2,6 seconden).
 4. De legenda onderaan de pagina legt de kleurcodering uit.
@@ -38,3 +40,5 @@ Een interactieve, zelfstandige HTML-visualisatie bij het geschiedenisverslag *"M
 
 - Xinjiang, Tibet en Binnen-Mongolië volgen in dit overzicht steeds de kleur van het nationale bestuur; regionale autonomiebewegingen worden niet apart uitgewerkt (zie ook de noot onder de legenda in de visualisatie zelf).
 - De kaart gebruikt huidige provinciegrenzen als basis; historische grenzen weken op punten af van de huidige indeling.
+
+Gemaakt door Yannis Raijmakers & Thijn Köhne. More tools at [thijnperd.github.io](https://thijnperd.github.io/).
